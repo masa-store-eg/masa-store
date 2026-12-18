@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MASA Store — شنط خرز هاند ميد</title>
+  <style>
+    :root {
+      --bg: #f7f3ec;
+      --card: #ffffff;
+      --ink: #1b1917;
+      --muted: #6b625a;
+      --gold: #b88b3a;
+      --gold-dark: #8f6722;
+      --line: #e5ddd0;
+      --ok: #1f6f43;
+      --err: #9e2a2b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(27, 25, 23, 0.96);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+    .brand { font-weight: 800; font-size: 1.25rem; letter-spacing: 0.5px; color: #f3d59b; }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .btn {
+      cursor: pointer;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    button.secondary { background: transparent; color: #f3d59b; }
+    button.light { background: #fff; color: var(--ink); border-color: var(--line); }
+    button.danger { background: var(--err); border-color: var(--err); }
+    main { max-width: 1120px; margin: 24px auto; padding: 0 16px 60px; }
+    .hero {
+      background: linear-gradient(135deg, #1b1917, #3a2e1e);
+      color: #fff;
+      border-radius: 18px;
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(184, 139, 58, 0.45);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.7rem; color: #f6dca6; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      background: #ece5d8;
+    }
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .price { font-weight: 800; color: var(--gold-dark); font-size: 1.08rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d4c9b8;
+      font-family: inherit;
+      background: #fff;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab.active { background: var(--ink); border-color: var(--ink); color: #f6dca6; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: right; vertical-align: top; }
+    .hidden { display: none !important; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: #efe7d8;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .msg { padding: 10px 14px; border-radius: 10px; margin: 10px 0; font-weight: 700; }
+    .msg.ok { background: #e6f4ec; color: var(--ok); }
+    .msg.err { background: #fdecec; color: var(--err); }
+    .footer-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">MASA STORE</div>
+    <div class="nav-actions">
+      <button class="secondary" onclick="showStore()">المتجر</button>
+      <button class="light" onclick="openCart()">السلة (<span id="cartCount">0</span>)</button>
+      <button onclick="openAdmin()">لوحة الطلبيات</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="storeView">
+      <div class="hero">
+        <h1>شنط خرز هاند ميد بتفاصيل تليق بيكي</h1>
+        <p id="heroNote" class="muted" style="color:#e7dcc7;margin:0;">
+          تأكيد الطلب بديبوزت عبر المحفظة الإلكترونية أو InstaPay.
+        </p>
+        <div class="footer-links" id="socialLinks"></div>
+      </div>
+
+      <div id="productsGrid" class="grid"></div>
+
+      <div id="cartBox" class="panel hidden">
+        <h2>سلة المشتريات وإتمام الطلب</h2>
+        <div id="cartItems"></div>
+        <p><strong>الإجمالي:</strong> <span id="cartTotal">0</span> ج.م | <strong>الديبوزت المطلوب (<span id="depositPctLabel">50</span>%):</strong> <span id="depositDue">0</span> ج.م</p>
+        <p class="muted" id="paymentInfo"></p>
+
+        <form id="orderForm" onsubmit="submitOrder(event)">
+          <div class="row">
+            <div><label>الاسم</label><input required id="custName" /></div>
+            <div><label>رقم الموبايل / واتساب</label><input required id="custPhone" /></div>
+            <div><label>العنوان / المحافظة</label><input required id="custAddress" /></div>
+            <div>
+              <label>طريقة الدفع</label>
+              <select id="payMethod">
+                <option value="محفظة إلكترونية">محفظة إلكترونية</option>
+                <option value="InstaPay">InstaPay</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <label>صورة إيصال التحويل (اختياري)</label>
+            <input type="file" accept="image/*" id="receiptInput" onchange="handleReceipt(event)" />
+            <img id="receiptPreview" class="hidden" style="max-height:140px;margin-top:8px;border-radius:10px;" alt="إيصال التحويل" />
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit">إرسال الطلب</button>
+            <button type="button" class="light" onclick="document.getElementById('cartBox').classList.add('hidden')">إغلاق</button>
+          </div>
+        </form>
+        <div id="orderStatus"></div>
+      </div>
+    </section>
+
+    <section id="adminView" class="hidden">
+      <div id="loginBox" class="panel" style="max-width:440px;margin:30px auto;">
+        <h2>دخول لوحة الإدارة</h2>
+        <p class="muted" id="authHint">الوضع المحلي الافتراضي: كلمة المرور <code>1234</code>. بعد ربط Firebase ستستخدم بريدك وكلمة مرورك.</p>
+        <form onsubmit="loginAdmin(event)">
+          <div id="emailField" class="hidden" style="margin-bottom:10px;">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="adminEmail" />
+          </div>
+          <div style="margin-bottom:12px;">
+            <label>كلمة المرور</label>
+            <input type="password" id="adminPass" required />
+          </div>
+          <button type="submit">دخول</button>
+        </form>
+        <div id="loginMsg"></div>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h2>إدارة MASA Store</h2>
+          <button class="danger" onclick="logoutAdmin()">تسجيل خروج</button>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="ordersTab" onclick="switchTab('ordersTab', this)">الطلبيات</button>
+          <button class="tab" data-tab="productsTab" onclick="switchTab('productsTab', this)">المنتجات والأسعار</button>
+          <button class="tab" data-tab="settingsTab" onclick="switchTab('settingsTab', this)">إعدادات الدفع والتواصل</button>
+          <button class="tab" data-tab="firebaseTab" onclick="switchTab('firebaseTab', this)">ربط Firebase</button>
+        </div>
+
+        <div id="ordersTab" class="panel">
+          <h3>الطلبيات الواردة</h3>
+          <div style="overflow:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>العميل</th>
+                  <th>الموبايل</th>
+                  <th>المنتجات</th>
+                  <th>الديبوزت</th>
+                  <th>الدفع</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="productsTab" class="panel hidden">
+          <h3>إضافة أو تعديل منتج</h3>
+          <form onsubmit="saveProduct(event)" class="row">
+            <input type="hidden" id="prodId" />
+            <div><label>اسم الشنطة</label><input id="prodName" required /></div>
+            <div><label>السعر (ج.م)</label><input type="number" id="prodPrice" required min="1" /></div>
+            <div><label>رابط الصورة أو ارفع صورة</label><input id="prodImgUrl" placeholder="https://..." /></div>
+            <div><label>رفع صورة من الجهاز</label><input type="file" accept="image/*" onchange="handleProdFile(event)" /></div>
+            <div style="grid-column:1/-1;"><label>وصف مختصر</label><input id="prodDesc" /></div>
+            <div style="grid-column:1/-1;display:flex;gap:8px;">
+              <button type="submit">حفظ المنتج</button>
+              <button type="button" class="light" onclick="resetProdForm()">تفريغ</button>
+            </div>
+          </form>
+          <div id="adminProductsList" class="grid" style="margin-top:18px;"></div>
+        </div>
+
+        <div id="settingsTab" class="panel hidden">
+          <h3>إعدادات الدفع والتواصل</h3>
+          <form onsubmit="saveSettings(event)" class="row">
+            <div><label>رقم واتساب (مثال: 2010xxxxxxxx)</label><input id="setWhatsapp" /></div>
+            <div><label>حساب / رابط إنستغرام</label><input id="setInstagram" /></div>
+            <div><label>رقم المحفظة الإلكترونية</label><input id="setWallet" /></div>
+            <div><label>معرف InstaPay</label><input id="setInstapay" /></div>
+            <div><label>نسبة الديبوزت (%)</label><input type="number" id="setDeposit" min="10" max="100" value="50" /></div>
+            <div style="grid-column:1/-1;"><button type="submit">حفظ الإعدادات</button></div>
+          </form>
+          <div id="settingsMsg"></div>
+        </div>
+
+        <div id="firebaseTab" class="panel hidden">
+          <h3>ربط Firebase (اختياري للمزامنة السحابية)</h3>
+          <p class="muted">الصق كائن <code>firebaseConfig</code> بصيغة JSON ثم اضغط حفظ.</p>
+          <textarea id="firebaseJson" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button onclick="saveFirebaseConfig()">حفظ وتفعيل Firebase</button>
+            <button class="light" onclick="clearFirebaseConfig()">إلغاء الربط (محلي فقط)</button>
+          </div>
+          <div id="fbMsg"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_PRODUCTS = [
+      { id: "p1", name: "شنطة لؤلؤ كلاسيك", price: 850, desc: "خرز لامع مع بطانة ساتان.", img: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=70" },
+      { id: "p2", name: "كلتش ذهبي سهرة", price: 650, desc: "مناسب للمناسبات والهدايا.", img: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=70" }
+    ];
+    const DEFAULT_SETTINGS = { whatsapp: "", instagram: "", wallet: "", instapay: "", depositPct: 50 };
+
+    let state = {
+      products: JSON.parse(localStorage.getItem("masa_products") || "null") || DEFAULT_PRODUCTS,
+      settings: JSON.parse(localStorage.getItem("masa_settings") || "null") || DEFAULT_SETTINGS,
+      orders: JSON.parse(localStorage.getItem("masa_orders") || "[]"),
+      cart: [],
+      receiptData: "",
+      prodUploadData: "",
+      adminAuthed: false
+    };
+
+    let fbApp = null, fbAuth = null, fbDb = null, fbReady = false, fbUser = null;
+
+    function persistLocal() {
+      localStorage.setItem("masa_products", JSON.stringify(state.products));
+      localStorage.setItem("masa_settings", JSON.stringify(state.settings));
+      localStorage.setItem("masa_orders", JSON.stringify(state.orders));
+    }
+
+    function showStore() {
+      location.hash = "";
+      document.getElementById("storeView").classList.remove("hidden");
+      document.getElementById("adminView").classList.add("hidden");
+      renderStore();
+    }
+
+    function openAdmin() {
+      location.hash = "#admin";
+      document.getElementById("storeView").classList.add("hidden");
+      document.getElementById("adminView").classList.remove("hidden");
+      syncAuthUI();
+    }
+
+    function syncAuthUI() {
+      const hasFb = Boolean(localStorage.getItem("masa_fb_config"));
+      document.getElementById("emailField").classList.toggle("hidden", !hasFb);
+      document.getElementById("authHint").innerHTML = hasFb
+        ? "سجّل دخولك بحساب Firebase الخاص بك."
+        : "الوضع المحلي الافتراضي: كلمة المرور <code>1234</code>.";
+
+      const loggedIn = hasFb ? Boolean(fbUser) : state.adminAuthed;
+      document.getElementById("loginBox").classList.toggle("hidden", loggedIn);
+      document.getElementById("adminDashboard").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) renderAdmin();
+    }
+
+    async function loginAdmin(e) {
+      e.preventDefault();
+      const msg = document.getElementById("loginMsg");
+      msg.textContent = "";
+      const pass = document.getElementById("adminPass").value;
+      const hasFb = Boolean(localStorage.getItem("masa_fb_config"));
+
+      if (!hasFb) {
+        if (pass === "1234") {
+          state.adminAuthed = true;
+          syncAuthUI();
+        } else {
+          msg.innerHTML = '<div class="msg err">كلمة المرور غير صحيحة (الافتراضية: 1234)</div>';
+        }
+        return;
+      }
+
+      try {
+        const email = document.getElementById("adminEmail").value.trim();
+        await fbAuth.signInWithEmailAndPassword(email, pass);
+      } catch (err) {
+        msg.innerHTML = `<div class="msg err">${err.message}</div>`;
+      }
+    }
+
+    function logoutAdmin() {
+      state.adminAuthed = false;
+      if (fbAuth && fbUser) fbAuth.signOut();
+      syncAuthUI();
+    }
+
+    function switchTab(tabId, btn) {
+      ["ordersTab", "productsTab", "settingsTab", "firebaseTab"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== tabId);
+      });
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function renderStore() {
+      const s = state.settings;
+      const links = document.getElementById("socialLinks");
+      links.innerHTML = "";
+      if (s.whatsapp) {
+        const clean = s.whatsapp.replace(/\D/g, "");
+        links.innerHTML += `<a class="btn" target="_blank" href="https://wa.me/${clean}">واتساب</a>`;
+      }
+      if (s.instagram) {
+        const url = s.instagram.startsWith("http") ? s.instagram : `https://instagram.com/${s.instagram.replace(/^@/, "")}`;
+        links.innerHTML += `<a class="btn" style="background:#fff;color:#1b1917;" target="_blank" href="${url}">إنستغرام</a>`;
+      }
+
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = state.products.map(p => `
+        <div class="card">
+          <img src="${p.img || ""}" alt="${p.name}" />
+          <div class="card-body">
+            <strong>${p.name}</strong>
+            <div class="muted">${p.desc || ""}</div>
+            <div class="price">${p.price} ج.م</div>
+            <button onclick="addToCart('${p.id}')">أضف للسلة</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("depositPctLabel").textContent = s.depositPct || 50;
+      const payParts = [];
+      if (s.wallet) payParts.push(`محفظة: ${s.wallet}`);
+      if (s.instapay) payParts.push(`InstaPay: ${s.instapay}`);
+      document.getElementById("paymentInfo").textContent = payParts.join(" | ") || "سيتم إرسال بيانات التحويل بعد التأكيد.";
+      updateCartBadge();
+    }
+
+    function addToCart(id) {
+      const prod = state.products.find(p => p.id === id);
+      if (!prod) return;
+      const existing = state.cart.find(i => i.id === id);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
+      updateCartBadge();
+      openCart();
+    }
+
+    function updateCartBadge() {
+      document.getElementById("cartCount").textContent = state.cart.reduce((sum, i) => sum + i.qty, 0);
+    }
+
+    function openCart() {
+      document.getElementById("cartBox").classList.remove("hidden");
+      const wrap = document.getElementById("cartItems");
+      if (!state.cart.length) {
+        wrap.innerHTML = '<p class="muted">السلة فارغة.</p>';
+        document.getElementById("cartTotal").textContent = "0";
+        document.getElementById("depositDue").textContent = "0";
+        return;
+      }
+      wrap.innerHTML = state.cart.map(i => `<div>${i.name} × ${i.qty} = ${i.price * i.qty} ج.م</div>`).join("");
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const pct = Number(state.settings.depositPct || 50);
+      document.getElementById("cartTotal").textContent = total;
+      document.getElementById("depositDue").textContent = Math.round((total * pct) / 100);
+    }
+
+    function handleReceipt(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.receiptData = reader.result;
+        const img = document.getElementById("receiptPreview");
+        img.src = state.receiptData;
+        img.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      if (!state.cart.length) return;
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const pct = Number(state.settings.depositPct || 50);
+      const order = {
+        id: "ord_" + Date.now(),
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        address: document.getElementById("custAddress").value.trim(),
+        payMethod: document.getElementById("payMethod").value,
+        items: state.cart.map(i => `${i.name} (${i.qty})`).join("، "),
+        total,
+        depositDue: Math.round((total * pct) / 100),
+        receipt: state.receiptData || "",
+        status: "بانتظار الديبوزت",
+        createdAt: new Date().toLocaleString("ar-EG")
+      };
+
+      if (fbReady && fbDb) {
+        await fbDb.collection("orders").doc(order.id).set(order);
+      } else {
+        state.orders.unshift(order);
+        persistLocal();
+      }
+
+      state.cart = [];
+      state.receiptData = "";
+      document.getElementById("orderForm").reset();
+      document.getElementById("receiptPreview").classList.add("hidden");
+      updateCartBadge();
+      openCart();
+      document.getElementById("orderStatus").innerHTML = '<div class="msg ok">تم إرسال طلبك بنجاح!</div>';
+    }
+
+    function renderAdmin() {
+      document.getElementById("setWhatsapp").value = state.settings.whatsapp || "";
+      document.getElementById("setInstagram").value = state.settings.instagram || "";
+      document.getElementById("setWallet").value = state.settings.wallet || "";
+      document.getElementById("setInstapay").value = state.settings.instapay || "";
+      document.getElementById("setDeposit").value = state.settings.depositPct || 50;
+      document.getElementById("firebaseJson").value = localStorage.getItem("masa_fb_config") || "";
+
+      const tbody = document.getElementById("ordersBody");
+      tbody.innerHTML = state.orders.map(o => `
+        <tr>
+          <td>${o.name}<div class="muted">${o.address}</div></td>
+          <td>${o.phone}</td>
+          <td>${o.items}</td>
+          <td>${o.depositDue} / ${o.total} ج.م</td>
+          <td>${o.payMethod}${o.receipt ? `<div><a href="${o.receipt}" target="_blank">إيصال</a></div>` : ""}</td>
+          <td><span class="badge">${o.status}</span></td>
+          <td>
+            <select onchange="updateOrderStatus('${o.id}', this.value)">
+              <option ${o.status === "بانتظار الديبوزت" ? "selected" : ""}>بانتظار الديبوزت</option>
+              <option ${o.status === "قيد التجهيز" ? "selected" : ""}>قيد التجهيز</option>
+              <option ${o.status === "تم الشحن" ? "selected" : ""}>تم الشحن</option>
+            </select>
+          </td>
+        </tr>
+      `).join("") || '<tr><td colspan="7" class="muted">لا توجد طلبيات بعد.</td></tr>';
+
+      const plist = document.getElementById("adminProductsList");
+      plist.innerHTML = state.products.map(p => `
+        <div class="card">
+          <img src="${p.img || ""}" alt="${p.name}" />
+          <div class="card-body">
+            <strong>${p.name}</strong>
+            <div class="price">${p.price} ج.م</div>
+            <div style="display:flex;gap:6px;">
+              <button class="light" onclick="editProduct('${p.id}')">تعديل</button>
+              <button class="danger" onclick="deleteProduct('${p.id}')">حذف</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function handleProdFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.prodUploadData = reader.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function editProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("prodId").value = p.id;
+      document.getElementById("prodName").value = p.name;
+      document.getElementById("prodPrice").value = p.price;
+      document.getElementById("prodImgUrl").value = p.img.startsWith("data:") ? "" : p.img;
+      document.getElementById("prodDesc").value = p.desc || "";
+      state.prodUploadData = p.img.startsWith("data:") ? p.img : "";
+    }
+
+    function resetProdForm() {
+      document.getElementById("prodId").value = "";
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodImgUrl").value = "";
+      document.getElementById("prodDesc").value = "";
+      state.prodUploadData = "";
+    }
+
+    async function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById("prodId").value || ("p_" + Date.now());
+      const url = document.getElementById("prodImgUrl").value.trim();
+      const prod = {
+        id,
+        name: document.getElementById("prodName").value.trim(),
+        price: Number(document.getElementById("prodPrice").value),
+        desc: document.getElementById("prodDesc").value.trim(),
+        img: state.prodUploadData || url || DEFAULT_PRODUCTS[0].img
+      };
+
+      if (fbReady && fbDb) {
+        await fbDb.collection("products").doc(id).set(prod);
+      } else {
+        const idx = state.products.findIndex(x => x.id === id);
+        if (idx >= 0) state.products[idx] = prod;
+        else state.products.unshift(prod);
+        persistLocal();
+      }
+      resetProdForm();
+      renderStore();
+      renderAdmin();
+    }
+
+    async function deleteProduct(id) {
+      if (fbReady && fbDb) {
+        await fbDb.collection("products").doc(id).delete();
+      } else {
+        state.products = state.products.filter(x => x.id !== id);
+        persistLocal();
+      }
+      renderStore();
+      renderAdmin();
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      state.settings = {
+        whatsapp: document.getElementById("setWhatsapp").value.trim(),
+        instagram: document.getElementById("setInstagram").value.trim(),
+        wallet: document.getElementById("setWallet").value.trim(),
+        instapay: document.getElementById("setInstapay").value.trim(),
+        depositPct: Number(document.getElementById("setDeposit").value || 50)
+      };
+      if (fbReady && fbDb) {
+        await fbDb.collection("settings").doc("main").set(state.settings);
+      } else {
+        persistLocal();
+      }
+      document.getElementById("settingsMsg").innerHTML = '<div class="msg ok">تم حفظ الإعدادات.</div>';
+      renderStore();
+    }
+
+    async function updateOrderStatus(id, status) {
+      if (fbReady && fbDb) {
+        await fbDb.collection("orders").doc(id).update({ status });
+      } else {
+        const o = state.orders.find(x => x.id === id);
+        if (o) o.status = status;
+        persistLocal();
+      }
+      renderAdmin();
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function initFirebaseIfConfigured() {
+      const raw = localStorage.getItem("masa_fb_config");
+      if (!raw) return;
+      try {
+        const cfg = JSON.parse(raw);
+        await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+        await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js");
+        await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+        fbApp = firebase.initializeApp(cfg);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        fbReady = true;
+
+        fbDb.collection("products").onSnapshot(snap => {
+          if (!snap.empty) {
+            state.products = snap.docs.map(d => d.data());
+            renderStore();
+            if (fbUser) renderAdmin();
+          }
+        });
+        fbDb.collection("settings").doc("main").onSnapshot(doc => {
+          if (doc.exists) {
+            state.settings = { ...DEFAULT_SETTINGS, ...doc.data() };
+            renderStore();
+          }
+        });
+        fbAuth.onAuthStateChanged(user => {
+          fbUser = user;
+          syncAuthUI();
+          if (user) {
+            fbDb.collection("orders").onSnapshot(snap => {
+              state.orders = snap.docs.map(d => d.data());
+              renderAdmin();
+            });
+          }
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function saveFirebaseConfig() {
+      const raw = document.getElementById("firebaseJson").value.trim();
+      try {
+        JSON.parse(raw);
+        localStorage.setItem("masa_fb_config", raw);
+        document.getElementById("fbMsg").innerHTML = '<div class="msg ok">تم الحفظ. أعد تحميل الصفحة لتفعيل الربط.</div>';
+      } catch {
+        document.getElementById("fbMsg").innerHTML = '<div class="msg err">صيغة JSON غير صحيحة.</div>';
+      }
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem("masa_fb_config");
+      location.reload();
+    }
+
+    initFirebaseIfConfigured().then(() => {
+      if (location.hash === "#admin") openAdmin();
+      else showStore();
+    });
+  </script>
+</body>
+</html>
